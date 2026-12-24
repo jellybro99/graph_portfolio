@@ -92,8 +92,8 @@ describe("ProjectList", () => {
   it("fades only the rows it is told are dimmed", () => {
     const { getByText } = renderList(-1, (id) => id === 5);
 
-    expect(getByText("Five").className).toContain("opacity-40");
-    expect(getByText("Three").className).not.toContain("opacity-40");
+    expect(getByText("Five").className).toContain("opacity-70");
+    expect(getByText("Three").className).not.toContain("opacity-70");
   });
 
   it("shows the pointer cursor on every row, hovered or not", () => {

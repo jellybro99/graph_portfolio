@@ -102,11 +102,7 @@ export default function Graph({
         }
         nodePointerAreaPaint={paintPointerArea}
         linkColor={(link) =>
-          touchesFocus(link)
-            ? themeColors.accent
-            : focused === -1
-              ? themeColors.link
-              : themeColors.border
+          touchesFocus(link) ? themeColors.accent : themeColors.link
         }
         // Keep the settling layout framed until someone rearranges it.
         onEngineTick={() => {

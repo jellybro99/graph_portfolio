@@ -31,7 +31,7 @@ export default function ProjectList({
             className={
               "w-full py-1.5 text-left cursor-pointer" +
               (focused === project.id ? " text-(--color-accent)" : "") +
-              (isDimmed(project.id) ? " opacity-40" : "")
+              (isDimmed(project.id) ? " opacity-70" : "")
             }
             onClick={() => setPopup(project.id)}
             {...hoverHandlers(project.id, setters)}

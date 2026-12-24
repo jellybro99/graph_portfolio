@@ -33,7 +33,7 @@ export default function TagList({
               (focused === tag.id || pinned === tag.id
                 ? "border-(--color-accent) text-(--color-accent)"
                 : "border-(--color-border)") +
-              (isLit(focused, tag.id) || pinned === tag.id ? "" : " opacity-40")
+              (isLit(focused, tag.id) || pinned === tag.id ? "" : " opacity-70")
             }
             onClick={() => toggleTag(tag.id)}
             {...hoverHandlers(tag.id, setters)}

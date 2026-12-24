@@ -44,7 +44,7 @@ export function paintNode(
   ctx.fillStyle = colors.background;
   circle(ctx, x, y, r);
 
-  ctx.globalAlpha = lit ? 1 : 0.25;
+  ctx.globalAlpha = lit ? 1 : 0.6;
   ctx.fillStyle = focused
     ? colors.nodeHover
     : isTag

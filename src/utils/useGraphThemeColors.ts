@@ -4,7 +4,6 @@ const THEME_COLOR_VARS = {
   node: "--color-node",
   nodeHover: "--color-node-hover",
   link: "--color-link",
-  border: "--color-border",
   background: "--color-background",
   text: "--color-text",
   textMuted: "--color-text-muted",

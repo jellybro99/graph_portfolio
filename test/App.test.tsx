@@ -234,7 +234,7 @@ describe("App hover wiring", () => {
 });
 
 describe("App technology filter", () => {
-  const DIMMED = "opacity-40";
+  const DIMMED = "opacity-70";
   const REACT = 10; // linked to Alpha only
 
   it("lights the projects linked to a hovered technology and fades the rest", () => {
