@@ -60,7 +60,7 @@ export default memo(function AboutPage() {
           src={obsidianGraph}
           alt="An Obsidian vault shown as a graph of linked notes"
           onClick={() => setIsPopupOpen(false)}
-          className="cursor-zoom-out border-2 border-(--color-text) hover:border-(--color-accent)"
+          className="max-h-[calc(90vh-3rem)] cursor-zoom-out border-2 border-(--color-text) hover:border-(--color-accent)"
         />
       </Popup>
     </div>

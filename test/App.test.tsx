@@ -78,6 +78,14 @@ function renderApp() {
   };
 }
 
+// jsdom only approximates :focus-visible, so state that this focus came from
+// the keyboard.
+function keyboardFocus(target: HTMLElement) {
+  const matches = vi.spyOn(target, "matches").mockReturnValue(true);
+  act(() => target.focus());
+  matches.mockRestore();
+}
+
 describe("App hover wiring", () => {
   it("highlights the list row of the node the graph reports", () => {
     const app = renderApp();
@@ -181,7 +189,7 @@ describe("App hover wiring", () => {
   it("keeps the hovered row's highlight while a different row holds focus", () => {
     const app = renderApp();
 
-    act(() => app.getByRole("button", { name: alpha.title }).focus());
+    keyboardFocus(app.getByRole("button", { name: alpha.title }));
     expect(app.highlighted(alpha.title)).toBe(true);
 
     app.enterList();
@@ -195,7 +203,7 @@ describe("App hover wiring", () => {
   it("keeps the graph's node highlight while a row holds focus", () => {
     const app = renderApp();
 
-    act(() => app.getByRole("button", { name: alpha.title }).focus());
+    keyboardFocus(app.getByRole("button", { name: alpha.title }));
     app.graphEnter();
     app.graphHover(beta.id);
 

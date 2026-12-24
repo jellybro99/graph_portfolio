@@ -24,18 +24,8 @@ export function PopupStackProvider({
       if (event.key === "Escape") stackRef.current.at(-1)?.current();
     };
 
-    const preventSpacebarScroll = (event: KeyboardEvent) => {
-      if (event.key === " " && stackRef.current.length > 0) {
-        event.preventDefault();
-      }
-    };
-
     addEventListener("keydown", closeOnEscape);
-    addEventListener("keydown", preventSpacebarScroll);
-    return () => {
-      removeEventListener("keydown", closeOnEscape);
-      removeEventListener("keydown", preventSpacebarScroll);
-    };
+    return () => removeEventListener("keydown", closeOnEscape);
   }, []);
 
   const register = useCallback((closeRef: CloseRef) => {

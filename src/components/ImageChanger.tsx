@@ -63,12 +63,21 @@ export default function ImageChanger({
         close={() => setFullscreenImage(false)}
         title={title}
       >
-        <ImageLoader
-          image={image}
-          alt={alt}
-          onClick={() => setFullscreenImage(false)}
-          className="cursor-zoom-out"
-        />
+        {/* Width is derived from the height available inside the popup (90vh
+            less its title bar and padding), so tall images fit unscrolled. */}
+        <div
+          className="max-w-full"
+          style={{
+            width: `min(${image.width}px, calc((90vh - 3rem) * ${image.width / image.height}))`,
+          }}
+        >
+          <ImageLoader
+            image={image}
+            alt={alt}
+            onClick={() => setFullscreenImage(false)}
+            className="cursor-zoom-out"
+          />
+        </div>
       </Popup>
     </div>
   );

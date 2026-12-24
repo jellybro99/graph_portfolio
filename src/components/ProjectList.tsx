@@ -35,7 +35,12 @@ export default function ProjectList({
             }
             onMouseEnter={() => setHovered(project.id)}
             onMouseLeave={() => setHovered(-1)}
-            onFocus={() => setFocusHover(project.id)}
+            // Keyboard focus only: closing a popup hands focus back here, which
+            // after a tap would leave the row highlighted.
+            onFocus={(event) => {
+              if (event.currentTarget.matches(":focus-visible"))
+                setFocusHover(project.id);
+            }}
             onBlur={() => setFocusHover(-1)}
             onClick={() => setPopup(project.id)}
           >

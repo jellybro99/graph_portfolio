@@ -1,6 +1,7 @@
 import { useRef, useEffect } from "react";
 import ForceGraph2d, { type ForceGraphMethods } from "react-force-graph-2d";
 import graphData from "@/assets/processedGraphData.json" with { type: "json" };
+import createGravity from "@/utils/createGravity";
 import useIsMobile from "@/utils/useIsMobile";
 import useGraphThemeColors from "@/utils/useGraphThemeColors";
 import useGraphDimensions from "@/utils/useGraphDimensions";
@@ -24,6 +25,10 @@ export default function Graph({
   const isMobile = useIsMobile();
   const themeColors = useGraphThemeColors();
   const dimensions = useGraphDimensions(containerRef);
+
+  useEffect(() => {
+    fgRef.current?.d3Force("gravity", createGravity(0.1));
+  }, []);
 
   useEffect(() => {
     const canvas = containerRef.current?.querySelector("canvas");

@@ -440,4 +440,61 @@ describe("Popup accessibility", () => {
     // what makes this meaningful: from body, a Tab would reach Close too.
     expect(document.activeElement).toBe(closeButton());
   });
+
+  it("keeps Tab and Shift+Tab inside the dialog", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button>Behind</button>
+        {popup(true)}
+      </>,
+    );
+
+    await user.tab();
+    await user.tab();
+    expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(
+      true,
+    );
+
+    await user.tab({ shift: true });
+    await user.tab({ shift: true });
+    expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(
+      true,
+    );
+  });
+
+  it("returns focus to the control that opened it", () => {
+    const page = (isOpen: boolean) => (
+      <>
+        <button>Opener</button>
+        {popup(isOpen)}
+      </>
+    );
+    const { rerender } = render(page(false));
+    const opener = screen.getByText("Opener");
+    opener.focus();
+
+    rerender(page(true));
+    expect(document.activeElement).toBe(screen.getByRole("dialog"));
+
+    rerender(page(false));
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("lets Space activate the focused close button", async () => {
+    const close = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <PopupStackProvider>
+        <Popup isOpen close={close} title="Zoom">
+          content
+        </Popup>
+      </PopupStackProvider>,
+    );
+
+    closeButton().focus();
+    await user.keyboard(" ");
+
+    expect(close).toHaveBeenCalledOnce();
+  });
 });

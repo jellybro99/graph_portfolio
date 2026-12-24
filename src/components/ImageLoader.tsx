@@ -36,7 +36,7 @@ export default function ImageLoader({
         onClick={onClick}
         onLoad={() => setLoadedSrc(src)}
         className={
-          "w-full transition-opacity duration-300 " +
+          "w-full h-full object-contain transition-opacity duration-300 " +
           (isLoaded ? "opacity-100" : "opacity-0") +
           (className ? " " + className : "")
         }

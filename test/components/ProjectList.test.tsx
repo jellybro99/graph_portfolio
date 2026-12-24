@@ -142,17 +142,29 @@ describe("ProjectList", () => {
     expect(setPopup).toHaveBeenLastCalledWith(3);
   });
 
-  it("reports the row that holds keyboard focus", () => {
+  it("reports the row that holds keyboard focus", async () => {
     // App needs the focused id as its own source: it must not be written into
     // the pointer-containment flag, or tabbing away from a row would clear a
     // mouse highlight that is still valid.
     const { getByRole, setFocusHover } = renderList();
     const row = getByRole("button", { name: "Five" });
 
+    // jsdom only approximates :focus-visible, so state it.
+    vi.spyOn(row, "matches").mockReturnValue(true);
     act(() => row.focus());
     expect(setFocusHover).toHaveBeenLastCalledWith(5);
 
     act(() => row.blur());
     expect(setFocusHover).toHaveBeenLastCalledWith(-1);
+  });
+
+  it("ignores focus that didn't come from the keyboard", () => {
+    // Closing a popup opened by a tap returns focus to the row; reporting it
+    // would strand the highlight.
+    const { getByRole, setFocusHover } = renderList();
+
+    act(() => getByRole("button", { name: "Five" }).focus());
+
+    expect(setFocusHover).not.toHaveBeenCalledWith(5);
   });
 });
