@@ -8,8 +8,6 @@ export async function processGraphData(
   const categories = createCategories(projects);
   const links = createLinks(categories);
 
-  // Unauthenticated GitHub requests are capped at 60/hr, so more than 60
-  // projects would need an auth token.
   const commits = await Promise.all(
     projects.map((project) => getNumGitHubCommitsFromURL(project.github)),
   );

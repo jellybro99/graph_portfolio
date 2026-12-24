@@ -72,6 +72,7 @@ describe("parseCommitCountFromLinkHeader", () => {
 describe("getNumGitHubCommits", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
 
@@ -94,12 +95,27 @@ describe("getNumGitHubCommits", () => {
     await expect(getNumGitHubCommits("x", "y")).resolves.toBe(7);
   });
 
-  it("warns and defaults to 0 when the header is missing", async () => {
+  it("counts one commit, without warning, when GitHub omits the header", async () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     mockFetch(null);
 
-    await expect(getNumGitHubCommits("x", "y")).resolves.toBe(0);
-    expect(warnSpy).toHaveBeenCalledOnce();
+    await expect(getNumGitHubCommits("x", "y")).resolves.toBe(1);
+    expect(warnSpy).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["sends GITHUB_TOKEN when it is set", "secret", "Bearer secret"],
+    ["sends no credentials when it is not", "", undefined],
+  ])("%s", async (_description, token, expected) => {
+    vi.stubEnv("GITHUB_TOKEN", token);
+    mockFetch(null);
+
+    await getNumGitHubCommits("x", "y");
+
+    const init = vi.mocked(fetch).mock.calls[0][1];
+    expect(init?.headers).toEqual(
+      expected ? { Authorization: expected } : undefined,
+    );
   });
 
   it("warns and defaults to 0 when the header is malformed", async () => {

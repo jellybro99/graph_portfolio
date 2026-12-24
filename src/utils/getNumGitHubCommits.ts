@@ -36,7 +36,13 @@ export async function getNumGitHubCommits(
 
   let response: Response;
   try {
-    response = await fetch(route);
+    // Unauthenticated requests are capped at 60/hr per IP, which CI runners
+    // share, so the deploy workflow supplies a token.
+    const token = process.env.GITHUB_TOKEN;
+    response = await fetch(
+      route,
+      token ? { headers: { Authorization: `Bearer ${token}` } } : undefined,
+    );
   } catch (error) {
     const cause = error instanceof Error ? error.message : String(error);
     console.warn(
@@ -53,11 +59,15 @@ export async function getNumGitHubCommits(
   }
 
   const link = response.headers.get("link");
+  // GitHub omits the header when everything fits on one page, which at
+  // per_page=1 means a single commit. (An empty repo responds 409.)
+  if (!link) return 1;
+
   const numCommits = parseCommitCountFromLinkHeader(link);
 
   if (numCommits === null) {
     console.warn(
-      `Could not determine commit count for ${username}/${repo}: unparseable GitHub Link header (${link ?? "missing"}). Node size for this project will default to 0.`,
+      `Could not determine commit count for ${username}/${repo}: unparseable GitHub Link header (${link}). Node size for this project will default to 0.`,
     );
     return 0;
   }
