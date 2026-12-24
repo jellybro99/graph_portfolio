@@ -115,12 +115,14 @@ export default function Popup({
           // than announcing a blank name.
           aria-labelledby={renderedTitle?.trim() ? titleId : undefined}
         >
-          <div className="absolute inset-0 backdrop-blur-xs" onClick={close} />
+          <div
+            className="absolute inset-0 bg-black/10 backdrop-blur-xs"
+            onClick={close}
+          />
 
           <div>
             <div
-              className={`flex flex-col relative z-10 pb-2 px-2 border-(--color-text) border-2
-         bg-[color-mix(in_srgb,var(--color-background)_60%,transparent)]
+              className={`flex flex-col relative z-10 pb-2 px-2 border-(--color-text) border-2 bg-(--color-background)
          max-w-[95vw] max-h-[90vh] overflow-auto ${isClosing ? "animate-popout" : "animate-popin"}`}
             >
               <div className="flex justify-between items-center gap-4 h-8">

@@ -7,6 +7,7 @@ import projects from "./fixtures/processedProjects.json";
 
 type GraphProps = {
   hovered: number;
+  focused: number;
   setHovered: (value: number) => void;
   setOverGraph: (value: boolean) => void;
   setPopup: (popupId: number) => void;
@@ -229,5 +230,64 @@ describe("App hover wiring", () => {
 
     expect(row.className).not.toContain(ACCENT);
     expect(app.props().hovered).toBe(-1);
+  });
+});
+
+describe("App technology filter", () => {
+  const DIMMED = "opacity-40";
+  const REACT = 10; // linked to Alpha only
+
+  it("lights the projects linked to a hovered technology and fades the rest", () => {
+    const app = renderApp();
+    const tag = app.getByRole("button", { name: "react" });
+
+    fireEvent.mouseEnter(tag.closest("ul") as HTMLElement);
+    fireEvent.mouseEnter(tag);
+
+    expect(app.props().focused).toBe(REACT);
+    expect(app.row(alpha.title).className).not.toContain(DIMMED);
+    expect(app.row(beta.title).className).toContain(DIMMED);
+  });
+
+  it("fades the technologies a hovered project doesn't use, but no projects", () => {
+    const app = renderApp();
+
+    app.enterList();
+    fireEvent.mouseEnter(app.row(alpha.title));
+
+    expect(app.row("react").className).not.toContain(DIMMED);
+    expect(app.row("tailwind").className).toContain(DIMMED);
+    expect(app.row(beta.title).className).not.toContain(DIMMED);
+  });
+
+  it("keeps a clicked technology lit after the pointer leaves, until clicked again", async () => {
+    const user = userEvent.setup();
+    const app = renderApp();
+    const tag = app.getByRole("button", { name: "react" });
+
+    await user.click(tag);
+    await user.unhover(tag);
+    expect(tag.getAttribute("aria-pressed")).toBe("true");
+    expect(app.props().hovered).toBe(-1);
+    expect(app.props().focused).toBe(REACT);
+
+    // Unpinning clears the hover too, so it shows even with the pointer (or a
+    // touch screen's emulated one) still on the tag.
+    await user.click(tag);
+    expect(tag.getAttribute("aria-pressed")).toBe("false");
+    expect(app.props().focused).toBe(-1);
+  });
+
+  it("lets a hover override the pinned technology, then falls back to it", async () => {
+    const user = userEvent.setup();
+    const app = renderApp();
+    const tag = app.getByRole("button", { name: "react" });
+
+    await user.click(tag);
+    await user.hover(app.row(beta.title));
+    expect(app.props().focused).toBe(beta.id);
+
+    await user.unhover(app.row(beta.title));
+    expect(app.props().focused).toBe(REACT);
   });
 });

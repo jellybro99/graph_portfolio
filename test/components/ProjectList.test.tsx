@@ -25,7 +25,10 @@ const projects: Project[] = [
   },
 ];
 
-function renderList(hovered = -1) {
+function renderList(
+  focused = -1,
+  isDimmed: (id: number) => boolean = () => false,
+) {
   const setHovered = vi.fn();
   const setOverList = vi.fn();
   const setPopup = vi.fn();
@@ -33,7 +36,8 @@ function renderList(hovered = -1) {
 
   const utils = render(
     <ProjectList
-      hovered={hovered}
+      focused={focused}
+      isDimmed={isDimmed}
       setHovered={setHovered}
       setOverList={setOverList}
       projects={projects}
@@ -83,6 +87,13 @@ describe("ProjectList", () => {
 
     expect(getByText("Five").className).toContain("text-(--color-accent)");
     expect(getByText("Three").className).not.toContain("text-(--color-accent)");
+  });
+
+  it("fades only the rows it is told are dimmed", () => {
+    const { getByText } = renderList(-1, (id) => id === 5);
+
+    expect(getByText("Five").className).toContain("opacity-40");
+    expect(getByText("Three").className).not.toContain("opacity-40");
   });
 
   it("shows the pointer cursor on every row, hovered or not", () => {

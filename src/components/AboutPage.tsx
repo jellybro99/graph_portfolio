@@ -14,8 +14,9 @@ export default memo(function AboutPage() {
       <h2 className="text-2xl md:col-span-2">About this project</h2>
       <div className="flex flex-col gap-6 md:self-end">
         <p>
-          The graph above shows my projects. Click a node or a project name to
-          see more.
+          The graph above links my projects to the technologies they use. Click
+          a project to see more, or a technology to highlight everything built
+          with it.
         </p>
         <p>
           This project is inspired by Obsidian, a note-taking software which
@@ -41,8 +42,8 @@ export default memo(function AboutPage() {
             projects before build time
           </li>
           <li>
-            Nodes for each project sized based on GitHub commits, and linked
-            based on technologies used
+            Nodes for each project sized based on GitHub commits, and linked to
+            the technologies used
           </li>
           <li>
             A fully automated deployment pipeline using GitHub actions and

@@ -1,48 +1,40 @@
-import { type Project } from "@/assets/types";
+import type { Project } from "@/assets/types";
+import hoverHandlers, { type HoverSetters } from "@/utils/hoverHandlers";
 
 export default function ProjectList({
-  hovered,
-  setHovered,
+  focused,
+  isDimmed,
   setOverList,
   projects,
   setPopup,
-  setFocusHover,
+  ...setters
 }: {
-  hovered: number;
-  setHovered: (value: number) => void;
+  focused: number;
+  isDimmed: (id: number) => boolean;
   setOverList: (value: boolean) => void;
   projects: Project[];
   setPopup: (nodeId: number) => void;
-  setFocusHover: (value: number) => void;
-}) {
+} & HoverSetters) {
   return (
     <ul
-      className="inline-block text-(--color-text-muted)"
+      className="border-t border-(--color-border) text-(--color-text-muted)"
       onMouseEnter={() => setOverList(true)}
       onMouseLeave={() => setOverList(false)}
     >
       {projects.map((project) => (
-        <li key={project.id}>
+        <li key={project.id} className="border-b border-(--color-border)">
           {/* A real button: focusable, and Enter/Space activate it without
               the page scrolling. w-full and text-left keep the full-row
               target and alignment. */}
           <button
             type="button"
             className={
-              hovered == project.id
-                ? "w-full text-left cursor-pointer text-(--color-accent)"
-                : "w-full text-left cursor-pointer"
+              "w-full py-1.5 text-left cursor-pointer" +
+              (focused === project.id ? " text-(--color-accent)" : "") +
+              (isDimmed(project.id) ? " opacity-40" : "")
             }
-            onMouseEnter={() => setHovered(project.id)}
-            onMouseLeave={() => setHovered(-1)}
-            // Keyboard focus only: closing a popup hands focus back here, which
-            // after a tap would leave the row highlighted.
-            onFocus={(event) => {
-              if (event.currentTarget.matches(":focus-visible"))
-                setFocusHover(project.id);
-            }}
-            onBlur={() => setFocusHover(-1)}
             onClick={() => setPopup(project.id)}
+            {...hoverHandlers(project.id, setters)}
           >
             {project.title}
           </button>

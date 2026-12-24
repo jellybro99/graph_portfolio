@@ -1,4 +1,13 @@
 {
-  "nodes": [],
-  "links": []
+  "nodes": [
+    { "id": 7, "name": "Alpha", "val": 1, "kind": "project" },
+    { "id": 8, "name": "Beta", "val": 1, "kind": "project" },
+    { "id": 9, "name": "Gamma", "val": 1, "kind": "project" },
+    { "id": 10, "name": "react", "val": 0.4, "kind": "tag" },
+    { "id": 11, "name": "tailwind", "val": 0.4, "kind": "tag" }
+  ],
+  "links": [
+    { "source": 7, "target": 10 },
+    { "source": 8, "target": 11 }
+  ]
 }

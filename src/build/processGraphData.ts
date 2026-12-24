@@ -4,9 +4,9 @@ import { getNumGitHubCommitsFromURL } from "@/utils/getNumGitHubCommits";
 export async function processGraphData(
   projects: RawProject[],
 ): Promise<GraphData> {
-  const nodes = createNodes(projects);
-  const categories = createCategories(projects);
-  const links = createLinks(categories);
+  const nodes = createProjectNodes(projects);
+  const tagNodes = createTagNodes(projects);
+  const links = createLinks(projects, tagNodes);
 
   const commits = await Promise.all(
     projects.map((project) => getNumGitHubCommitsFromURL(project.github)),
@@ -14,52 +14,41 @@ export async function processGraphData(
 
   sizeNodes(commits, nodes);
 
-  return { nodes, links };
+  return { nodes: [...nodes, ...tagNodes], links };
 }
 
-function createNodes(projects: RawProject[]): Array<Node> {
+function createProjectNodes(projects: RawProject[]): Node[] {
   return projects.map((project) => ({
     id: project.id,
     name: project.title,
     val: 1,
+    kind: "project",
   }));
 }
 
-function createCategories(projects: RawProject[]): Map<string, number[]> {
-  const map = new Map<string, number[]>();
+// Projects and tags share one id space, so either can be the hovered node; tag
+// ids start after the last project's.
+export function createTagNodes(projects: RawProject[]): Node[] {
+  const firstId = Math.max(-1, ...projects.map((project) => project.id)) + 1;
+  const names = new Set(projects.flatMap((project) => project.tags));
 
-  projects.forEach((project) => {
-    project.tags.forEach((tag) => {
-      if (!map.has(tag)) map.set(tag, []);
-      map.get(tag)!.push(project.id);
-    });
-  });
-
-  return map;
+  return [...names].map((name, index) => ({
+    id: firstId + index,
+    name,
+    val: 0.4,
+    kind: "tag",
+  }));
 }
 
-// Dedupe on a string key, since a Set of Link objects compares by reference.
-// A pair is visited once per shared tag; min/max makes the key order-free.
-export function createLinks(categories: Map<string, number[]>): Link[] {
-  const links: Link[] = [];
-  const seenPairs = new Set<string>();
+export function createLinks(projects: RawProject[], tagNodes: Node[]): Link[] {
+  const tagIds = new Map(tagNodes.map((node) => [node.name, node.id]));
 
-  for (const ids of categories.values()) {
-    for (let i = 0; i < ids.length; i++) {
-      for (let j = i + 1; j < ids.length; j++) {
-        const source = Math.min(ids[i], ids[j]);
-        const target = Math.max(ids[i], ids[j]);
-        const key = `${source}->${target}`;
-
-        if (seenPairs.has(key)) continue;
-
-        seenPairs.add(key);
-        links.push({ source, target });
-      }
-    }
-  }
-
-  return links;
+  return projects.flatMap((project) =>
+    [...new Set(project.tags)].map((tag) => ({
+      source: project.id,
+      target: tagIds.get(tag)!,
+    })),
+  );
 }
 
 function sizeNodes(rawSizes: number[], nodes: Node[]): void {

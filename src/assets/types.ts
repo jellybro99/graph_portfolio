@@ -2,6 +2,7 @@ export interface Node {
   id: number;
   name: string;
   val: number;
+  kind: "project" | "tag";
 }
 
 export interface Link {

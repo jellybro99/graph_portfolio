@@ -19,7 +19,7 @@ describe("useGraphThemeColors", () => {
   it("resolves theme colors from CSS custom properties on mount", () => {
     const { result, unmount } = renderHook(() => useGraphThemeColors());
 
-    expect(result.current).toEqual({
+    expect(result.current).toMatchObject({
       node: "#111111",
       nodeHover: "#222222",
       link: "#333333",

@@ -74,12 +74,16 @@ function GraphUnderPointerTracking() {
   const [graphHover, setGraphHover] = useState(-1);
   const [overGraph, setOverGraph] = useState(false);
 
+  const hovered = resolveHovered(overGraph, graphHover, false, -1);
   return (
     <Graph
-      hovered={resolveHovered(overGraph, graphHover, false, -1)}
+      hovered={hovered}
+      focused={hovered}
       setHovered={setGraphHover}
       setOverGraph={setOverGraph}
       setPopup={() => {}}
+      toggleTag={() => {}}
+      clearTag={() => {}}
     />
   );
 }
@@ -97,12 +101,25 @@ function hover(nodeId: number) {
   });
 }
 
+// The colour the node's circle ends up with: the last fill before its label.
 function nodeColor(nodeId: number) {
-  const { nodeColor: resolveColor } = capturedProps();
-  if (typeof resolveColor !== "function") {
-    throw new Error("Graph passed force-graph a non-function nodeColor");
-  }
-  return resolveColor({ id: nodeId });
+  let color = "";
+  const ctx = {
+    fillStyle: "",
+    beginPath() {},
+    arc() {},
+    fill() {
+      color = this.fillStyle;
+    },
+    strokeText() {},
+    fillText() {},
+  };
+  capturedProps().nodeCanvasObject?.(
+    { id: nodeId, name: "Node", val: 1, kind: "project" },
+    ctx as unknown as CanvasRenderingContext2D,
+    1,
+  );
+  return color;
 }
 
 function renderGraph() {

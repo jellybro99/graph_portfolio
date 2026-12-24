@@ -4,10 +4,15 @@ const THEME_COLOR_VARS = {
   node: "--color-node",
   nodeHover: "--color-node-hover",
   link: "--color-link",
+  border: "--color-border",
+  background: "--color-background",
+  text: "--color-text",
+  textMuted: "--color-text-muted",
+  accent: "--color-accent",
 } as const;
 
 type ThemeColorKey = keyof typeof THEME_COLOR_VARS;
-type GraphThemeColors = Record<ThemeColorKey, string>;
+export type GraphThemeColors = Record<ThemeColorKey, string>;
 
 const THEME_COLOR_KEYS = Object.keys(THEME_COLOR_VARS) as ThemeColorKey[];
 

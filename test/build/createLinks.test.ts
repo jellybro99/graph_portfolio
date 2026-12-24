@@ -1,54 +1,53 @@
 import { describe, it, expect } from "vitest";
-import { createLinks } from "@/build/processGraphData";
-import type { Link } from "@/assets/types";
+import { createLinks, createTagNodes } from "@/build/processGraphData";
+import type { RawProject } from "@/assets/types";
 
-function unorderedPairKey(link: Link): string {
-  return `${Math.min(link.source, link.target)}->${Math.max(link.source, link.target)}`;
+function project(id: number, tags: string[]): RawProject {
+  return {
+    id,
+    tags,
+    title: `Project ${id}`,
+    link: "",
+    github: "",
+    description: "",
+    images: [],
+  };
 }
 
+describe("createTagNodes", () => {
+  it("makes one node per distinct tag, with ids that follow the projects'", () => {
+    const nodes = createTagNodes([
+      project(0, ["react", "css"]),
+      project(1, ["css", "go"]),
+    ]);
+
+    expect(nodes.map(({ id, name }) => [id, name])).toEqual([
+      [2, "react"],
+      [3, "css"],
+      [4, "go"],
+    ]);
+    expect(nodes.every((node) => node.kind === "tag")).toBe(true);
+  });
+
+  it("makes no nodes for an empty project list", () => {
+    expect(createTagNodes([])).toEqual([]);
+  });
+});
+
 describe("createLinks", () => {
-  it("produces one link per pair when three projects share a single tag", () => {
-    const categories = new Map([["shared", [0, 1, 2]]]);
+  it("links each project to its tags, never to another project", () => {
+    const projects = [project(0, ["react", "css"]), project(1, ["css"])];
 
-    const links = createLinks(categories);
-
-    expect(links).toHaveLength(3);
-    expect(links).toEqual(
-      expect.arrayContaining([
-        { source: 0, target: 1 },
-        { source: 0, target: 2 },
-        { source: 1, target: 2 },
-      ]),
-    );
+    expect(createLinks(projects, createTagNodes(projects))).toEqual([
+      { source: 0, target: 2 },
+      { source: 0, target: 3 },
+      { source: 1, target: 3 },
+    ]);
   });
 
-  it("produces exactly one link when two projects share two tags, whatever order the tags list them in", () => {
-    const categories = new Map([
-      ["a", [0, 1]],
-      ["b", [1, 0]],
-    ]);
+  it("links once when a project lists the same tag twice", () => {
+    const projects = [project(0, ["css", "css"])];
 
-    const links = createLinks(categories);
-
-    expect(links).toHaveLength(1);
-    expect(links[0]).toEqual({ source: 0, target: 1 });
-  });
-
-  it("never emits self-links or the same unordered pair twice", () => {
-    const categories = new Map([
-      ["a", [0, 1, 2]],
-      ["b", [2, 1]],
-      ["c", [2, 0]],
-    ]);
-
-    const links = createLinks(categories);
-
-    for (const link of links) {
-      expect(link.source).not.toBe(link.target);
-    }
-
-    const pairKeys = links.map(unorderedPairKey);
-    expect(new Set(pairKeys).size).toBe(pairKeys.length);
-    expect(links).toHaveLength(3);
+    expect(createLinks(projects, createTagNodes(projects))).toHaveLength(1);
   });
 });

@@ -4,11 +4,9 @@ import { EmailIcon, GitHubIcon, LinkedInIcon } from "@/components/icons";
 // memo: App re-renders on every hover change and this takes no props.
 export default memo(function InfoHeader() {
   return (
-    <div className="flex justify-center md:justify-start items-center gap-4 text-2xl">
-      <h1 className="pointer-events-auto hover:text-(--color-accent)">
-        Ben Galles
-      </h1>
-      <nav className="pointer-events-auto">
+    <div className="flex items-center gap-4 text-2xl">
+      <h1 className="hover:text-(--color-accent)">Ben Galles</h1>
+      <nav>
         <ul className="flex items-center gap-4">
           <li>
             <a

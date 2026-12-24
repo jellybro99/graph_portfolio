@@ -23,28 +23,9 @@ vi.mock("react-force-graph-2d", async () => {
 type ResizeCallback = (entries: ResizeObserverEntry[]) => void;
 
 const resizeObservers: ResizeCallback[] = [];
-let coarsePointer = false;
-let originalMatchMedia: typeof window.matchMedia;
-
-// jsdom has no matchMedia; useIsMobile reads it at mount to decide nodeLabel.
-function stubPointer(pointer: "coarse" | "fine") {
-  coarsePointer = pointer === "coarse";
-  window.matchMedia = vi.fn().mockImplementation(
-    () =>
-      ({
-        get matches() {
-          return coarsePointer;
-        },
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      }) as unknown as MediaQueryList,
-  ) as unknown as typeof window.matchMedia;
-}
 
 beforeEach(() => {
   resizeObservers.length = 0;
-  originalMatchMedia = window.matchMedia;
-  stubPointer("fine");
 
   // jsdom has neither ResizeObserver nor layout. The class below records the
   // callback Graph's mount effect registers, so the test can hand it the
@@ -65,7 +46,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-  window.matchMedia = originalMatchMedia;
 });
 
 function capturedProps(): ForceGraphProps {
@@ -77,25 +57,22 @@ function renderGraph() {
   const setPopup = vi.fn();
   const setHovered = vi.fn();
   const setOverGraph = vi.fn();
+  const toggleTag = vi.fn();
+  const clearTag = vi.fn();
 
   render(
     <Graph
       hovered={-1}
+      focused={-1}
       setHovered={setHovered}
       setOverGraph={setOverGraph}
       setPopup={setPopup}
+      toggleTag={toggleTag}
+      clearTag={clearTag}
     />,
   );
 
-  return { setPopup, setHovered, setOverGraph };
-}
-
-function nodeLabel(node: { id: number; name: string }): string | null {
-  const label = capturedProps().nodeLabel;
-  if (typeof label !== "function") {
-    throw new Error("Graph passed force-graph a non-function nodeLabel");
-  }
-  return label(node) as unknown as string | null;
+  return { setPopup, setHovered, setOverGraph, toggleTag, clearTag };
 }
 
 function measure(width: number, height: number) {
@@ -126,20 +103,26 @@ describe("Graph interaction", () => {
     expect(setHovered).toHaveBeenCalledWith(-1);
   });
 
-  it("labels a node with its name when the pointer is fine", () => {
-    renderGraph();
+  it("toggles a clicked technology instead of opening a popup", () => {
+    const { setPopup, toggleTag } = renderGraph();
 
-    expect(nodeLabel({ id: 7, name: "Alpha" })).toBe("Alpha");
+    act(() => {
+      capturedProps().onNodeClick?.(
+        { id: 10, name: "react", kind: "tag" },
+        new MouseEvent("click"),
+      );
+    });
+
+    expect(toggleTag).toHaveBeenCalledWith(10);
+    expect(setPopup).not.toHaveBeenCalled();
   });
 
-  it("labels a node with nothing when the pointer is coarse", () => {
-    stubPointer("coarse");
-    renderGraph();
+  it("clears the pinned technology when the background is clicked", () => {
+    const { clearTag } = renderGraph();
 
-    // A coarse pointer has no hover to reveal a tooltip with, and force-graph
-    // renders labels through float-tooltip, which needs no suppressing when
-    // there is none.
-    expect(nodeLabel({ id: 7, name: "Alpha" })).toBeNull();
+    act(() => capturedProps().onBackgroundClick?.(new MouseEvent("click")));
+
+    expect(clearTag).toHaveBeenCalledOnce();
   });
 
   it("passes the container size the ResizeObserver reports to force-graph", () => {

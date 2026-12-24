@@ -68,9 +68,12 @@ describe("project id contract", () => {
         processGraphData(rawProjects),
       ]);
 
-      expect(graphData.nodes).toHaveLength(rawProjects.length);
+      const projectNodes = graphData.nodes.filter(
+        (node) => node.kind === "project",
+      );
+      expect(projectNodes).toHaveLength(rawProjects.length);
 
-      for (const node of graphData.nodes) {
+      for (const node of projectNodes) {
         const project = projects.find((p) => p.id === node.id);
         expect(project?.title).toBe(node.name);
       }

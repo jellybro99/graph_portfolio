@@ -8,6 +8,7 @@
   --color-background: white;
   --color-text: #272727;
   --color-text-muted: #6b6a62;
+  --color-border: #dddcd4;
   --color-accent: #2b7f27;
   --color-link: #8a8a8a;
   --color-node: #087d97;
@@ -19,6 +20,7 @@
   --color-background: #272727;
   --color-text: #e3e2d2;
   --color-text-muted: #a8a79c;
+  --color-border: #4a4a46;
   --color-accent: #67d061;
   --color-link: #c2c1b4;
   --color-node-hover: #308542;
